@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Godot 2D Mobile Game Engine</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        :root {
+            --bg-primary: #20232c;
+            --bg-secondary: #2d313d;
+            --bg-tertiary: #3a3f4d;
+            --accent-primary: #478cb5;
+            --accent-secondary: #68bbf2;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --success: #5fb36d;
+            --danger: #e74c3c;
+            --border-color: #3a3f4d;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            font-size: 14px;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ============= HEADER ============= */
+        .app-header {
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 56px;
+            flex-shrink: 0;
+        }
+
+        .app-header h1 {
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: var(--accent-secondary);
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        /* ============= MAIN CONTENT ============= */
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* ============= PORTRAIT MODE (Default for mobile) ============= */
+        @media (max-aspect-ratio: 1.2) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .viewport-section {
+                flex: 0 0 40%;
+                background-color: var(--bg-primary);
+                border-bottom: 1px solid var(--border-color);
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+            }
+
+            .canvas-wrapper {
+                flex: 1;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .viewport-controls {
+                display: flex;
+                gap: 8px;
+                padding: 8px;
+                background-color: var(--bg-secondary);
+                border-top: 1px solid var(--border-color);
+                flex-shrink: 0;
+            }
+
+            .panels-section {
+                flex: 0 0 60%;
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+                background-color: var(--bg-primary);
+                border-top: 1px solid var(--border-color);
+            }
+
+            .panel-tabs {
+                display: flex;
+                gap: 0;
+                background-color: var(--bg-secondary);
+                border-bottom: 1px solid var(--border-color);
+                flex-shrink: 0;
+                overflow-x: auto;
+            }
+
+            .panel-tab {
+                flex: 1;
+                min-width: 80px;
+                padding: 12px 16px;
+                background: none;
+                border: none;
+                color: var(--text-secondary);
+                cursor: pointer;
+                font-weight: 500;
+                border-bottom: 3px solid transparent;
+                transition: all 0.3s ease;
+                touch-action: manipulation;
+            }
+
+            .panel-tab.active {
+                color: var(--accent-secondary);
+                border-bottom-color: var(--accent-secondary);
+            }
+
+            .panel-tab:active {
+                background-color: rgba(104, 187, 242, 0.1);
+            }
+
+            .panel-content {
+                flex: 1;
+                overflow-y: auto;
+                overflow-x: hidden;
+                display: none;
+            }
+
+            .panel-content.active {
+                display: block;
+            }
+
+            .left-panel {
+                display: none;
+            }
+
+            .right-panel {
+                display: none;
+            }
+        }
+
+        /* ============= LANDSCAPE MODE ============= */
+        @media (min-aspect-ratio: 1.2) {
+            .main-content {
+                flex-direction: row;
+            }
+
+            .left-panel {
+                flex: 0 0 20%;
+                background-color: var(--bg-primary);
+                border-right: 1px solid var(--border-color);
+                display: flex;
+                flex-direction: column;
+                min-width: 250px;
+                min-height: 0;
+            }
+
+            .viewport-section {
+                flex: 1;
+                background-color: var(--bg-primary);
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+            }
+
+            .canvas-wrapper {
+                flex: 1;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .viewport-controls {
+                display: flex;
+                gap: 8px;
+                padding: 8px;
+                background-color: var(--bg-secondary);
+                border-top: 1px solid var(--border-color);
+                flex-shrink: 0;
+            }
+
+            .panels-section {
+                display: none;
+            }
+
+            .panel-tabs {
+                display: none;
+            }
+
+            .panel-content {
+                flex: 1;
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
+
+            .right-panel {
+                flex: 0 0 22%;
+                background-color: var(--bg-primary);
+                border-left: 1px solid var(--border-color);
+                display: flex;
+                flex-direction: column;
+                min-width: 250px;
+                min-height: 0;
+            }
+
+            .panel-label {
+                font-weight: 600;
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                color: var(--text-secondary);
+                padding: 12px 16px;
+                background-color: var(--bg-secondary);
+                border-bottom: 1px solid var(--border-color);
+                flex-shrink: 0;
+            }
+        }
+
+        /* ============= CANVAS ============= */
+        canvas {
+            display: block;
+            background-color: #1a1e28;
+            cursor: crosshair;
+        }
+
+        /* ============= BUTTONS ============= */
+        button {
+            min-height: 44px;
+            min-width: 44px;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            background-color: var(--accent-primary);
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 12px;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        button:hover {
+            background-color: var(--accent-secondary);
+        }
+
+        button:active {
+            opacity: 0.8;
+            transform: scale(0.98);
+        }
+
+        button.danger {
+            background-color: var(--danger);
+        }
+
+        button.danger:hover {
+            background-color: #c0392b;
+        }
+
+        button.success {
+            background-color: var(--success);
+        }
+
+        button.success:hover {
+            background-color: #4fa05e;
+        }
+
+        button.secondary {
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+        }
+
+        button.secondary:hover {
+            background-color: #4a5060;
+            color: var(--text-primary);
+        }
+
+        /* ============= MODALS ============= */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background-color: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 24px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--accent-secondary);
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .node-type-button {
+            width: 100%;
+            padding: 16px;
+            text-align: left;
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .node-type-button:active {
+            background-color: var(--accent-primary);
+            border-color: var(--accent-secondary);
+        }
+
+        /* ============= PANELS ============= */
+        .panel-label {
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            padding: 12px 16px;
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* ============= SCENE TREE ============= */
+        .scene-tree {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 8px;
+        }
+
+        .tree-node {
+            padding: 8px 12px;
+            margin: 2px 0;
+            background-color: transparent;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-height: 44px;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+
+        .tree-node.selected {
+            background-color: var(--accent-primary);
+            border-color: var(--accent-secondary);
+        }
+
+        .tree-node:active {
+            background-color: rgba(71, 140, 181, 0.5);
+        }
+
+        .tree-node-content {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .tree-node-icon {
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .tree-node-label {
+            word-break: break-word;
+            color: var(--text-primary);
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .tree-node-actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .tree-node-delete {
+            width: 32px;
+            height: 32px;
+            padding: 4px;
+            background-color: transparent;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            border-radius: 3px;
+            font-size: 14px;
+            line-height: 1;
+        }
+
+        .tree-node-delete:hover {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        /* ============= INSPECTOR ============= */
+        .inspector-panel {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .inspector-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 12px;
+            background-color: var(--bg-tertiary);
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .inspector-section-title {
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--accent-secondary);
+            letter-spacing: 0.5px;
+        }
+
+        .inspector-property {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .inspector-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .inspector-input {
+            min-height: 36px;
+            padding: 8px 12px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 3px;
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+
+        .inspector-input:focus {
+            outline: none;
+            border-color: var(--accent-secondary);
+            box-shadow: 0 0 0 2px rgba(104, 187, 242, 0.2);
+        }
+
+        .inspector-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border-color);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .inspector-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .inspector-slider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent-secondary);
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        /* ============= FILE SYSTEM ============= */
+        .filesystem-panel {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .file-item {
+            padding: 8px 12px;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-primary);
+            font-size: 12px;
+            cursor: default;
+        }
+
+        /* ============= SCROLLBARS ============= */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-primary);
+        }
+
+        /* ============= LOADING SPINNER ============= */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-top: 2px solid var(--accent-secondary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ============= PLAY STATUS ============= */
+        .play-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            background-color: rgba(95, 179, 109, 0.2);
+            border: 1px solid var(--success);
+            border-radius: 4px;
+            color: var(--success);
+            font-weight: 500;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .play-status.stopped {
+            background-color: transparent;
+            border-color: var(--text-secondary);
+            color: var(--text-secondary);
+        }
+
+        .play-status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: currentColor;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* ============= GRID OVERLAY ============= */
+        .grid-toggle {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 10;
+        }
+
+        /* ============= EMPTY STATE ============= */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 24px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* ============= TOOLBAR ============= */
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .toolbar-group {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            padding: 0 8px;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .toolbar-group:last-child {
+            border-right: none;
+        }
+
+        .toolbar-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            font-weight: 500;
+        }
+
+        /* ============= RESPONSIVE ============= */
+        @media (max-height: 600px) {
+            button {
+                min-height: 40px;
+                padding: 6px 12px;
+                font-size: 11px;
+            }
+
+            .app-header {
+                min-height: 48px;
+                padding: 8px 12px;
+            }
+
+            .panel-label {
+                padding: 8px 12px;
+            }
+        }
+
+        /* ============= LANDSCAPE ADJUSTMENTS ============= */
+        @media (min-aspect-ratio: 1.2) {
+            .left-panel {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .left-panel-content {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+
+            .left-panel-tabs {
+                display: flex;
+                border-bottom: 1px solid var(--border-color);
+                background-color: var(--bg-secondary);
+                flex-shrink: 0;
+            }
+
+            .left-panel-tab {
+                flex: 1;
+                padding: 10px;
+                background: none;
+                border: none;
+                color: var(--text-secondary);
+                cursor: pointer;
+                font-size: 11px;
+                font-weight: 500;
+                text-align: center;
+                border-bottom: 2px solid transparent;
+                transition: all 0.3s ease;
+            }
+
+            .left-panel-tab.active {
+                color: var(--accent-secondary);
+                border-bottom-color: var(--accent-secondary);
+            }
+
+            .left-panel-section {
+                flex: 1;
+                overflow-y: auto;
+                display: none;
+            }
+
+            .left-panel-section.active {
+                display: block;
+            }
+        }
+
+        /* ============= UTILITY ============= */
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gap-small { gap: 8px; }
+        .gap-medium { gap: 16px; }
+        .gap-large { gap: 24px; }
+
+        .text-center { text-align: center; }
+        .text-small { font-size: 12px; }
+        .text-xs { font-size: 11px; }
+
+        .opacity-50 { opacity: 0.5; }
+        .opacity-75 { opacity: 0.75; }
+
+        .pointer-none { pointer-events: none; }
+        .pointer-auto { pointer-events: auto; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- HEADER -->
+        <div class="app-header">
+            <h1>🎮 Godot 2D Engine</h1>
+            <div class="header-controls">
+                <div class="play-status stopped">
+                    <span class="play-status-dot"></span>
+                    <span id="playStatusText">Stopped</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="main-content">
+            <!-- LEFT PANEL (LANDSCAPE ONLY) -->
+            <div class="left-panel">
+                <div class="left-panel-tabs">
+                    <button class="left-panel-tab active" data-tab="scene">Scene</button>
+                    <button class="left-panel-tab" data-tab="files">Files</button>
+                </div>
+                <div class="left-panel-content">
+                    <div class="left-panel-section active" id="scenePanel">
+                        <div class="panel-label">Scene Tree</div>
+                        <button id="addNodeBtn" style="margin: 8px;">+ Add Node</button>
+                        <div id="sceneTree" class="scene-tree"></div>
+                    </div>
+                    <div class="left-panel-section" id="filesPanel">
+                        <div class="panel-label">File System</div>
+                        <div class="filesystem-panel">
+                            <div class="file-item">📁 res://scenes</div>
+                            <div class="file-item">📁 res://scripts</div>
+                            <div class="file-item">📁 res://assets</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEWPORT SECTION (CENTER) -->
+            <div class="viewport-section">
+                <div class="canvas-wrapper">
+                    <button class="grid-toggle secondary" id="gridToggleBtn" title="Toggle Grid">⊞ Grid</button>
+                    <canvas id="gameCanvas"></canvas>
+                </div>
+                <div class="viewport-controls">
+                    <button id="playBtn" class="success">▶ Play</button>
+                    <button id="pauseBtn" class="danger" style="display: none;">⏸ Pause</button>
+                    <button id="stopBtn" class="danger">⏹ Stop</button>
+                    <button id="resetBtn" class="secondary">⟲ Reset</button>
+                    <div style="flex: 1;"></div>
+                    <button id="saveBtn" class="secondary">💾 Save</button>
+                    <button id="loadBtn" class="secondary">📂 Load</button>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL (LANDSCAPE ONLY) -->
+            <div class="right-panel">
+                <div class="panel-label">Inspector</div>
+                <div id="inspectorPanel" class="inspector-panel">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <div class="empty-state-text">Select a node to inspect</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PORTRAIT PANELS SECTION -->
+            <div class="panels-section">
+                <div class="panel-tabs">
+                    <button class="panel-tab active" data-tab="scene-mobile">Scene</button>
+                    <button class="panel-tab" data-tab="inspector-mobile">Inspector</button>
+                    <button class="panel-tab" data-tab="files-mobile">Files</button>
+                </div>
+
+                <div id="scene-mobile" class="panel-content active">
+                    <div style="padding: 8px;">
+                        <button id="addNodeBtnMobile" style="width: 100%; margin-bottom: 8px;">+ Add Node</button>
+                        <div id="sceneTreeMobile" class="scene-tree"></div>
+                    </div>
+                </div>
+
+                <div id="inspector-mobile" class="panel-content">
+                    <div id="inspectorPanelMobile" class="inspector-panel">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🔍</div>
+                            <div class="empty-state-text">Select a node to inspect</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="files-mobile" class="panel-content">
+                    <div class="panel-label">File System</div>
+                    <div class="filesystem-panel">
+                        <div class="file-item">📁 res://scenes</div>
+                        <div class="file-item">📁 res://scripts</div>
+                        <div class="file-item">📁 res://assets</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD NODE -->
+    <div class="modal-overlay" id="addNodeModal">
+        <div class="modal">
+            <div class="modal-header">Add Node</div>
+            <div class="modal-body">
+                <button class="node-type-button" id="addNode2DBtn">
+                    <span>Node2D</span>
+                    <span style="font-size: 16px;">→</span>
+                </button>
+                <button class="node-type-button" id="addSpriteBtn">
+                    <span>Sprite</span>
+                    <span style="font-size: 16px;">→</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: LOAD SCENE -->
+    <div class="modal-overlay" id="loadSceneModal">
+        <div class="modal">
+            <div class="modal-header">Load Scene</div>
+            <div class="modal-body" id="savedScenesList">
+                <div class="empty-state">
+                    <div class="empty-state-icon">💾</div>
+                    <div class="empty-state-text">No saved scenes found</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="secondary" id="closeLoadModal">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================================
+        // ENGINE CORE
+        // ============================================================================
+
+        class Node {
+            constructor(name = 'Node') {
+                this.name = name;
+                this.parent = null;
+                this.children = [];
+                this.id = Math.random().toString(36).substr(2, 9);
+                this._enabled = true;
+            }
+
+            addChild(node) {
+                if (node.parent) node.parent.removeChild(node);
+                node.parent = this;
+                this.children.push(node);
+            }
+
+            removeChild(node) {
+                const idx = this.children.indexOf(node);
+                if (idx !== -1) {
+                    this.children.splice(idx, 1);
+                    node.parent = null;
+                }
+            }
+
+            process(deltaTime) {}
+            _ready() {}
+            _draw(ctx, isEditorMode) {}
+
+            getPath() {
+                if (!this.parent) return '/' + this.name;
+                return this.parent.getPath() + '/' + this.name;
+            }
+
+            serialize() {
+                return {
+                    type: this.constructor.name,
+                    name: this.name,
+                    children: this.children.map(c => c.serialize())
+                };
+            }
+
+            static deserialize(data) {
+                const node = new Node(data.name);
+                if (data.children) {
+                    data.children.forEach(childData => {
+                        const child = deserializeNode(childData);
+                        node.addChild(child);
+                    });
+                }
+                return node;
+            }
+        }
+
+        class Node2D extends Node {
+            constructor(name = 'Node2D') {
+                super(name);
+                this.x = 0;
+                this.y = 0;
+                this.rotation = 0; // degrees
+                this.scaleX = 1;
+                this.scaleY = 1;
+                this.color = '#ffffff';
+                this.opacity = 1;
+            }
+
+            process(deltaTime) {
+                super.process(deltaTime);
+                for (let child of this.children) {
+                    child.process(deltaTime);
+                }
+            }
+
+            _draw(ctx, isEditorMode) {
+                // Draw transform info in editor mode
+                if (isEditorMode && this.name !== 'Root') {
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate((this.rotation * Math.PI) / 180);
+
+                    ctx.fillStyle = 'rgba(104, 187, 242, 0.2)';
+                    ctx.fillRect(-20, -20, 40, 40);
+
+                    ctx.strokeStyle = '#68bbf2';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(-20, -20, 40, 40);
+
+                    ctx.restore();
+                }
+
+                for (let child of this.children) {
+                    child._draw(ctx, isEditorMode);
+                }
+            }
+
+            serialize() {
+                return {
+                    type: 'Node2D',
+                    name: this.name,
+                    x: this.x,
+                    y: this.y,
+                    rotation: this.rotation,
+                    scaleX: this.scaleX,
+                    scaleY: this.scaleY,
+                    color: this.color,
+                    opacity: this.opacity,
+                    children: this.children.map(c => c.serialize())
+                };
+            }
+
+            static deserialize(data) {
+                const node = new Node2D(data.name);
+                node.x = data.x || 0;
+                node.y = data.y || 0;
+                node.rotation = data.rotation || 0;
+                node.scaleX = data.scaleX || 1;
+                node.scaleY = data.scaleY || 1;
+                node.color = data.color || '#ffffff';
+                node.opacity = data.opacity || 1;
+                if (data.children) {
+                    data.children.forEach(childData => {
+                        const child = deserializeNode(childData);
+                        node.addChild(child);
+                    });
+                }
+                return node;
+            }
+        }
+
+        class Sprite extends Node2D {
+            constructor(name = 'Sprite') {
+                super(name);
+                this.width = 64;
+                this.height = 64;
+                this.texture = null;
+                this.tint = '#ffffff';
+                this.velocityX = 0;
+                this.velocityY = 0;
+            }
+
+            process(deltaTime) {
+                // Simple physics: bounce off canvas edges
+                if (this.velocityX !== 0 || this.velocityY !== 0) {
+                    this.x += this.velocityX * deltaTime;
+                    this.y += this.velocityY * deltaTime;
+
+                    // Bounce
+                    const canvasWidth = gameEngine.canvas.width;
+                    const canvasHeight = gameEngine.canvas.height;
+
+                    if (this.x - this.width / 2 < 0 || this.x + this.width / 2 > canvasWidth) {
+                        this.velocityX *= -1;
+                    }
+                    if (this.y - this.height / 2 < 0 || this.y + this.height / 2 > canvasHeight) {
+                        this.velocityY *= -1;
+                    }
+
+                    this.x = Math.max(this.width / 2, Math.min(canvasWidth - this.width / 2, this.x));
+                    this.y = Math.max(this.height / 2, Math.min(canvasHeight - this.height / 2, this.y));
+                }
+
+                super.process(deltaTime);
+            }
+
+            _draw(ctx, isEditorMode) {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                ctx.scale(this.scaleX, this.scaleY);
+                ctx.globalAlpha = this.opacity;
+
+                // Draw sprite
+                ctx.fillStyle = this.tint;
+                ctx.fillRect(-this.width / 2, -this.height / 2, this.width, this.height);
+
+                // Draw border in editor
+                if (isEditorMode) {
+                    ctx.strokeStyle = '#68bbf2';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(-this.width / 2, -this.height / 2, this.width, this.height);
+                }
+
+                ctx.restore();
+
+                super._draw(ctx, isEditorMode);
+            }
+
+            serialize() {
+                return {
+                    type: 'Sprite',
+                    name: this.name,
+                    x: this.x,
+                    y: this.y,
+                    rotation: this.rotation,
+                    scaleX: this.scaleX,
+                    scaleY: this.scaleY,
+                    color: this.color,
+                    opacity: this.opacity,
+                    width: this.width,
+                    height: this.height,
+                    texture: this.texture,
+                    tint: this.tint,
+                    velocityX: this.velocityX,
+                    velocityY: this.velocityY,
+                    children: this.children.map(c => c.serialize())
+                };
+            }
+
+            static deserialize(data) {
+                const sprite = new Sprite(data.name);
+                sprite.x = data.x || 0;
+                sprite.y = data.y || 0;
+                sprite.rotation = data.rotation || 0;
+                sprite.scaleX = data.scaleX || 1;
+                sprite.scaleY = data.scaleY || 1;
+                sprite.color = data.color || '#ffffff';
+                sprite.opacity = data.opacity || 1;
+                sprite.width = data.width || 64;
+                sprite.height = data.height || 64;
+                sprite.texture = data.texture || null;
+                sprite.tint = data.tint || '#ffffff';
+                sprite.velocityX = data.velocityX || 0;
+                sprite.velocityY = data.velocityY || 0;
+                if (data.children) {
+                    data.children.forEach(childData => {
+                        const child = deserializeNode(childData);
+                        sprite.addChild(child);
+                    });
+                }
+                return sprite;
+            }
+        }
+
+        function deserializeNode(data) {
+            switch (data.type) {
+                case 'Sprite':
+                    return Sprite.deserialize(data);
+                case 'Node2D':
+                    return Node2D.deserialize(data);
+                default:
+                    return Node.deserialize(data);
+            }
+        }
+
+        // ============================================================================
+        // GAME ENGINE
+        // ============================================================================
+
+        class GameEngine {
+            constructor(canvasElement) {
+                this.canvas = canvasElement;
+                this.ctx = this.canvas.getContext('2d');
+                this.root = new Node2D('Root');
+                this.selectedNode = this.root;
+                this.isPlaying = false;
+                this.showGrid = false;
+                this.gridSize = 32;
+                this.zoom = 1;
+                this.panX = 0;
+                this.panY = 0;
+                this.lastFrameTime = 0;
+                this.resizeCanvas();
+                this.setupEventListeners();
+            }
+
+            resizeCanvas() {
+                const rect = this.canvas.parentElement.getBoundingClientRect();
+                this.canvas.width = rect.width;
+                this.canvas.height = rect.height;
+            }
+
+            setupEventListeners() {
+                window.addEventListener('resize', () => this.resizeCanvas());
+
+                // Touch events for pan and zoom
+                let lastDistance = 0;
+                this.canvas.addEventListener('touchmove', (e) => {
+                    if (e.touches.length === 2) {
+                        const touch1 = e.touches[0];
+                        const touch2 = e.touches[1];
+                        const distance = Math.hypot(touch2.clientX - touch1.clientX, touch2.clientY - touch1.clientY);
+
+                        if (lastDistance > 0) {
+                            const zoomDelta = distance / lastDistance;
+                            this.zoom *= zoomDelta;
+                            this.zoom = Math.max(0.1, Math.min(5, this.zoom));
+                        }
+                        lastDistance = distance;
+                    }
+                });
+
+                this.canvas.addEventListener('touchend', () => {
+                    lastDistance = 0;
+                });
+            }
+
+            selectNode(node) {
+                this.selectedNode = node;
+                updateUI();
+            }
+
+            deleteNode(node) {
+                if (node === this.root) return; // Don't delete root
+                if (node.parent) {
+                    node.parent.removeChild(node);
+                }
+                this.selectNode(this.root);
+            }
+
+            addNode(nodeType) {
+                let newNode;
+                if (nodeType === 'Sprite') {
+                    newNode = new Sprite('Sprite_' + Math.random().toString(36).substr(2, 5));
+                    newNode.x = this.canvas.width / 2;
+                    newNode.y = this.canvas.height / 2;
+                } else {
+                    newNode = new Node2D('Node2D_' + Math.random().toString(36).substr(2, 5));
+                }
+                this.selectedNode.addChild(newNode);
+                this.selectNode(newNode);
+            }
+
+            play() {
+                this.isPlaying = true;
+                this.lastFrameTime = performance.now();
+                this.gameLoop();
+            }
+
+            stop() {
+                this.isPlaying = false;
+            }
+
+            reset() {
+                this.root = new Node2D('Root');
+                this.selectedNode = this.root;
+                this.isPlaying = false;
+                this.panX = 0;
+                this.panY = 0;
+                this.zoom = 1;
+            }
+
+            gameLoop() {
+                const now = performance.now();
+                const deltaTime = Math.min((now - this.lastFrameTime) / 1000, 0.1);
+                this.lastFrameTime = now;
+
+                this.update(deltaTime);
+                this.render();
+
+                if (this.isPlaying) {
+                    requestAnimationFrame(() => this.gameLoop());
+                }
+            }
+
+            update(deltaTime) {
+                if (this.isPlaying) {
+                    this.root.process(deltaTime);
+                }
+            }
+
+            render() {
+                this.ctx.fillStyle = '#1a1e28';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // Draw grid
+                if (this.showGrid) {
+                    this.drawGrid();
+                }
+
+                // Draw scene
+                this.root._draw(this.ctx, !this.isPlaying);
+
+                // Draw selection highlight
+                if (!this.isPlaying && this.selectedNode && this.selectedNode !== this.root) {
+                    this.drawSelectionHighlight();
+                }
+            }
+
+            drawGrid() {
+                this.ctx.strokeStyle = 'rgba(104, 187, 242, 0.1)';
+                this.ctx.lineWidth = 0.5;
+
+                for (let x = 0; x < this.canvas.width; x += this.gridSize) {
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(x, 0);
+                    this.ctx.lineTo(x, this.canvas.height);
+                    this.ctx.stroke();
+                }
+
+                for (let y = 0; y < this.canvas.height; y += this.gridSize) {
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(0, y);
+                    this.ctx.lineTo(this.canvas.width, y);
+                    this.ctx.stroke();
+                }
+            }
+
+            drawSelectionHighlight() {
+                if (this.selectedNode instanceof Node2D) {
+                    this.ctx.strokeStyle = '#ff9800';
+                    this.ctx.lineWidth = 2;
+                    this.ctx.setLineDash([5, 5]);
+                    this.ctx.strokeRect(this.selectedNode.x - 30, this.selectedNode.y - 30, 60, 60);
+                    this.ctx.setLineDash([]);
+                }
+            }
+
+            saveScene() {
+                const sceneData = {
+                    name: 'Scene_' + new Date().getTime(),
+                    root: this.root.serialize()
+                };
+                const scenes = JSON.parse(localStorage.getItem('godotScenes') || '[]');
+                scenes.push(sceneData);
+                localStorage.setItem('godotScenes', JSON.stringify(scenes));
+                return sceneData.name;
+            }
+
+            loadScene(sceneName) {
+                const scenes = JSON.parse(localStorage.getItem('godotScenes') || '[]');
+                const scene = scenes.find(s => s.name === sceneName);
+                if (scene) {
+                    this.root = deserializeNode(scene.root);
+                    this.selectedNode = this.root;
+                    this.isPlaying = false;
+                    updateUI();
+                }
+            }
+
+            getSavedScenes() {
+                return JSON.parse(localStorage.getItem('godotScenes') || '[]');
+            }
+        }
+
+        // ============================================================================
+        // UI MANAGER
+        // ============================================================================
+
+        let gameEngine;
+
+        function initEngine() {
+            const canvas = document.getElementById('gameCanvas');
+            gameEngine = new GameEngine(canvas);
+            updateUI();
+            renderFrame();
+        }
+
+        function renderFrame() {
+            gameEngine.render();
+            requestAnimationFrame(renderFrame);
+        }
+
+        function updateUI() {
+            updateSceneTree();
+            updateInspector();
+            updatePlayStatus();
+        }
+
+        function updateSceneTree() {
+            const sceneTreeEl = document.getElementById('sceneTree');
+            const sceneTreeMobileEl = document.getElementById('sceneTreeMobile');
+
+            function buildTreeHTML(node, level = 0) {
+                const isSelected = node === gameEngine.selectedNode;
+                const hasChildren = node.children.length > 0;
+                const icon = node instanceof Sprite ? '🖼️' : node instanceof Node2D ? '📦' : '⚪';
+
+                let html = `
+                    <div class="tree-node ${isSelected ? 'selected' : ''}" data-node-id="${node.id}">
+                        <div class="tree-node-content">
+                            <span class="tree-node-icon">${icon}</span>
+                            <span class="tree-node-label">${node.name}</span>
+                        </div>
+                        <div class="tree-node-actions">
+                            ${node !== gameEngine.root ? `<button class="tree-node-delete" title="Delete">✕</button>` : ''}
+                        </div>
+                    </div>
+                `;
+
+                if (hasChildren) {
+                    html += `<div style="padding-left: 12px;">`;
+                    node.children.forEach(child => {
+                        html += buildTreeHTML(child, level + 1);
+                    });
+                    html += `</div>`;
+                }
+
+                return html;
+            }
+
+            const treeHTML = buildTreeHTML(gameEngine.root);
+            sceneTreeEl.innerHTML = treeHTML;
+            sceneTreeMobileEl.innerHTML = treeHTML;
+
+            // Attach event listeners
+            document.querySelectorAll('.tree-node').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('tree-node-delete')) {
+                        const nodeId = el.dataset.nodeId;
+                        const node = findNodeById(gameEngine.root, nodeId);
+                        if (node) {
+                            gameEngine.deleteNode(node);
+                        }
+                    } else {
+                        const nodeId = el.dataset.nodeId;
+                        const node = findNodeById(gameEngine.root, nodeId);
+                        if (node) {
+                            gameEngine.selectNode(node);
+                        }
+                    }
+                });
+            });
+        }
+
+        function findNodeById(node, id) {
+            if (node.id === id) return node;
+            for (let child of node.children) {
+                const found = findNodeById(child, id);
+                if (found) return found;
+            }
+            return null;
+        }
+
+        function updateInspector() {
+            const inspectorPanel = document.getElementById('inspectorPanel');
+            const inspectorPanelMobile = document.getElementById('inspectorPanelMobile');
+
+            let html = '';
+
+            if (gameEngine.selectedNode === gameEngine.root && gameEngine.selectedNode.children.length === 0) {
+                html = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <div class="empty-state-text">Select a node to inspect</div>
+                    </div>
+                `;
+            } else {
+                const node = gameEngine.selectedNode;
+
+                html += `
+                    <div class="inspector-section">
+                        <div class="inspector-section-title">Node</div>
+                        <div class="inspector-property">
+                            <label class="inspector-label">Name</label>
+                            <input type="text" class="inspector-input" id="nodeName" value="${node.name}">
+                        </div>
+                    </div>
+                `;
+
+                if (node instanceof Node2D) {
+                    html += `
+                        <div class="inspector-section">
+                            <div class="inspector-section-title">Transform</div>
+                            <div class="inspector-property">
+                                <label class="inspector-label">Position X</label>
+                                <div style="display: flex; gap: 8px;">
+                                    <input type="range" class="inspector-slider" id="nodeX" min="-1000" max="2000" value="${node.x}">
+                                    <input type="number" class="inspector-input" id="nodeXNum" value="${Math.round(node.x)}" style="width: 60px;">
+                                </div>
+                            </div>
+                            <div class="inspector-property">
+                                <label class="inspector-label">Position Y</label>
+                                <div style="display: flex; gap: 8px;">
+                                    <input type="range" class="inspector-slider" id="nodeY" min="-1000" max="2000" value="${node.y}">
+                                    <input type="number" class="inspector-input" id="nodeYNum" value="${Math.round(node.y)}" style="width: 60px;">
+                                </div>
+                            </div>
+                            <div class="inspector-property">
+                                <label class="inspector-label">Rotation (°)</label>
+                                <div style="display: flex; gap: 8px;">
+                                    <input type="range" class="inspector-slider" id="nodeRotation" min="0" max="360" value="${node.rotation}">
+                                    <input type="number" class="inspector-input" id="nodeRotationNum" value="${Math.round(node.rotation)}" style="width: 60px;">
+                                </div>
+                            </div>
+                            <div class="inspector-property">
+                                <label class="inspector-label">Scale X</label>
+                                <div style="display: flex; gap: 8px;">
+                                    <input type="range" class="inspector-slider" id="nodeScaleX" min="0.1" max="5" step="0.1" value="${node.scaleX}">
+                                    <input type="number" class="inspector-input" id="nodeScaleXNum" value="${node.scaleX.toFixed(1)}" style="width: 60px;" step="0.1">
+                                </div>
+                            </div>
+                            <div class="inspector-property">
+                                <label class="inspector-label">Scale Y</label>
+                                <div style="display: flex; gap: 8px;">
+                                    <input type="range" class="inspector-slider" id="nodeScaleY" min="0.1" max="5" step="0.1" value="${node.scaleY}">
+                                    <input type="number" class="inspector-input" id="nodeScaleYNum" value="${node.scaleY.toFixed(1)}" style="width: 60px;" step="0.1">
+                                </div>
+                            </div>
+                            <div class="inspector-property">
+                                <label class="inspector-label">Opacity</label>
+                                <div style="display: flex; gap: 8px;">
+                                    <input type="range" class="inspector-slider" id="nodeOpacity" min="0" max="1" step="0.1" value="${node.opacity}">
+                                    <input type="number" class="inspector-input" id="nodeOpacityNum" value="${node.opacity.toFixed(1)}" style="width: 60px;" step="0.1">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                if (node instanceof Sprite) {
+                    html += `
+                        <div class="inspector-section">
+                            <div class="inspector-section-title">Sprite</div>
+                            <div class="inspector-property">
+                                <label class="inspector-label">Width</label>
+                                <input type="number" class="inspector-input" id="spriteWidth" value="${node.width}">
+                            </div>
+                            <div class="inspector-property">
+                                <label class="inspector-label">Height</label>
+                                <input type="number" class="inspector-input" id="spriteHeight" value="${node.height}">
+                            </div>
+                            <div class="inspector-property">
+                                <label class="inspector-label">Tint Color</label>
+                                <input type="color" class="inspector-input" id="spriteTint" value="${node.tint}">
+                            </div>
+                            <div class="inspector-property">
+                                <label class="inspector-label">Velocity X</label>
+                                <input type="number" class="inspector-input" id="spriteVelX" value="${node.velocityX}">
+                            </div>
+                            <div class="inspector-property">
+                                <label class="inspector-label">Velocity Y</label>
+                                <input type="number" class="inspector-input" id="spriteVelY" value="${node.velocityY}">
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            inspectorPanel.innerHTML = html;
+            inspectorPanelMobile.innerHTML = html;
+
+            // Attach event listeners
+            const nodeNameInput = document.getElementById('nodeName');
+            if (nodeNameInput) {
+                nodeNameInput.addEventListener('input', (e) => {
+                    gameEngine.selectedNode.name = e.target.value;
+                    updateSceneTree();
+                });
+            }
+
+            // Transform inputs
+            ['X', 'Y', 'Rotation', 'ScaleX', 'ScaleY', 'Opacity'].forEach(prop => {
+                const slider = document.getElementById(`node${prop}`);
+                const input = document.getElementById(`node${prop}Num`);
+
+                if (slider && input) {
+                    const key = prop.charAt(0).toLowerCase() + prop.slice(1);
+                    const actualKey = key === 'rotation' ? 'rotation' : key === 'scaleX' ? 'scaleX' : key === 'scaleY' ? 'scaleY' : key === 'opacity' ? 'opacity' : (key === 'x' ? 'x' : 'y');
+
+                    slider.addEventListener('input', (e) => {
+                        const val = parseFloat(e.target.value);
+                        gameEngine.selectedNode[actualKey] = val;
+                        input.value = key === 'opacity' ? val.toFixed(1) : (key.includes('Scale') ? val.toFixed(1) : Math.round(val));
+                    });
+
+                    input.addEventListener('input', (e) => {
+                        const val = parseFloat(e.target.value);
+                        if (!isNaN(val)) {
+                            gameEngine.selectedNode[actualKey] = val;
+                            slider.value = val;
+                        }
+                    });
+                }
+            });
+
+            // Sprite-specific inputs
+            ['Width', 'Height', 'Tint', 'VelX', 'VelY'].forEach(prop => {
+                const input = document.getElementById(`sprite${prop}`);
+                if (input) {
+                    const key = prop === 'Tint' ? 'tint' : prop === 'VelX' ? 'velocityX' : prop === 'VelY' ? 'velocityY' : (prop === 'Width' ? 'width' : 'height');
+                    input.addEventListener('input', (e) => {
+                        const val = prop === 'Tint' ? e.target.value : parseFloat(e.target.value);
+                        if (!isNaN(val) || prop === 'Tint') {
+                            gameEngine.selectedNode[key] = val;
+                        }
+                    });
+                }
+            });
+        }
+
+        function updatePlayStatus() {
+            const statusText = document.getElementById('playStatusText');
+            const playBtn = document.getElementById('playBtn');
+            const pauseBtn = document.getElementById('pauseBtn');
+            const playStatusEl = playBtn.parentElement.querySelector('.play-status');
+
+            if (gameEngine.isPlaying) {
+                statusText.textContent = 'Playing';
+                playStatusEl.classList.remove('stopped');
+                playBtn.style.display = 'none';
+                pauseBtn.style.display = 'flex';
+            } else {
+                statusText.textContent = 'Stopped';
+                playStatusEl.classList.add('stopped');
+                playBtn.style.display = 'flex';
+                pauseBtn.style.display = 'none';
+            }
+        }
+
+        // ============================================================================
+        // EVENT LISTENERS
+        // ============================================================================
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initEngine();
+
+            // Add Node Button
+            const addNodeBtn = document.getElementById('addNodeBtn');
+            const addNodeBtnMobile = document.getElementById('addNodeBtnMobile');
+            const addNodeModal = document.getElementById('addNodeModal');
+
+            [addNodeBtn, addNodeBtnMobile].forEach(btn => {
+                if (btn) {
+                    btn.addEventListener('click', () => {
+                        addNodeModal.classList.add('active');
+                    });
+                }
+            });
+
+            // Add Node Modal Options
+            document.getElementById('addNode2DBtn').addEventListener('click', () => {
+                gameEngine.addNode('Node2D');
+                addNodeModal.classList.remove('active');
+                updateUI();
+            });
+
+            document.getElementById('addSpriteBtn').addEventListener('click', () => {
+                gameEngine.addNode('Sprite');
+                addNodeModal.classList.remove('active');
+                updateUI();
+            });
+
+            // Close modal when clicking outside
+            addNodeModal.addEventListener('click', (e) => {
+                if (e.target === addNodeModal) {
+                    addNodeModal.classList.remove('active');
+                }
+            });
+
+            // Play/Pause/Stop Buttons
+            document.getElementById('playBtn').addEventListener('click', () => {
+                gameEngine.play();
+                updateUI();
+            });
+
+            document.getElementById('pauseBtn').addEventListener('click', () => {
+                gameEngine.stop();
+                updateUI();
+            });
+
+            document.getElementById('stopBtn').addEventListener('click', () => {
+                gameEngine.stop();
+                updateUI();
+            });
+
+            // Reset Button
+            document.getElementById('resetBtn').addEventListener('click', () => {
+                if (confirm('Reset scene? This cannot be undone.')) {
+                    gameEngine.reset();
+                    updateUI();
+                }
+            });
+
+            // Save Button
+            document.getElementById('saveBtn').addEventListener('click', () => {
+                const sceneName = gameEngine.saveScene();
+                alert(`Scene saved as "${sceneName}"`);
+            });
+
+            // Load Button
+            document.getElementById('loadBtn').addEventListener('click', () => {
+                const scenes = gameEngine.getSavedScenes();
+                const loadSceneModal = document.getElementById('loadSceneModal');
+                const savedScenesList = document.getElementById('savedScenesList');
+
+                if (scenes.length === 0) {
+                    savedScenesList.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">💾</div>
+                            <div class="empty-state-text">No saved scenes found</div>
+                        </div>
+                    `;
+                } else {
+                    let html = '';
+                    scenes.forEach(scene => {
+                        html += `
+                            <button class="node-type-button load-scene-btn" data-scene-name="${scene.name}">
+                                <span>${scene.name}</span>
+                                <span style="font-size: 16px;">→</span>
+                            </button>
+                        `;
+                    });
+                    savedScenesList.innerHTML = html;
+
+                    document.querySelectorAll('.load-scene-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            gameEngine.loadScene(btn.dataset.sceneName);
+                            loadSceneModal.classList.remove('active');
+                        });
+                    });
+                }
+
+                loadSceneModal.classList.add('active');
+            });
+
+            // Close Load Modal
+            document.getElementById('closeLoadModal').addEventListener('click', () => {
+                document.getElementById('loadSceneModal').classList.remove('active');
+            });
+
+            document.getElementById('loadSceneModal').addEventListener('click', (e) => {
+                if (e.target.id === 'loadSceneModal') {
+                    e.target.classList.remove('active');
+                }
+            });
+
+            // Grid Toggle
+            document.getElementById('gridToggleBtn').addEventListener('click', () => {
+                gameEngine.showGrid = !gameEngine.showGrid;
+                const btn = document.getElementById('gridToggleBtn');
+                btn.style.opacity = gameEngine.showGrid ? '1' : '0.5';
+            });
+
+            // Portrait Mode Tabs
+            document.querySelectorAll('.panel-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabName = tab.dataset.tab;
+                    document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.panel-content').forEach(c => c.classList.remove('active'));
+                    tab.classList.add('active');
+                    document.getElementById(tabName).classList.add('active');
+                });
+            });
+
+            // Landscape Mode Left Panel Tabs
+            document.querySelectorAll('.left-panel-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabName = tab.dataset.tab;
+                    document.querySelectorAll('.left-panel-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.left-panel-section').forEach(s => s.classList.remove('active'));
+                    tab.classList.add('active');
+                    document.getElementById(tabName + 'Panel').classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
